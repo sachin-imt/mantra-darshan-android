@@ -15,7 +15,7 @@ jobs:
       - name: Checkout Android project
         uses: actions/checkout@v4
 
-      - name: Checkout latest Mantra Darshan web app (48 deities, 42 paintings)
+      - name: Checkout latest Mantra Darshan web app
         uses: actions/checkout@v4
         with:
           repository: sachin-imt/mantra-darshan
@@ -47,9 +47,29 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x android/gradlew
 
-      - name: Build Debug APK
+      - name: Optional persistent signing keystore (enables in-place APK upgrades)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$GITHUB_WORKSPACE/android-release.keystore"
+            echo "ANDROID_KEYSTORE_FILE=$GITHUB_WORKSPACE/android-release.keystore" >> "$GITHUB_ENV"
+            echo "Persistent signing keystore loaded."
+          else
+            echo "No ANDROID_KEYSTORE_BASE64 secret set; using default debug keystore."
+          fi
+
+      - name: Build Debug APK with auto-incrementing versionCode
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        env:
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+        run: |
+          VER_NAME=$(node -e "try{console.log(require('../web-app/version.json').label||'v1')}catch{console.log('v1')}")
+          VER_CODE=$(( 100 + ${{ github.run_number }} ))
+          echo "Building APK versionName=$VER_NAME versionCode=$VER_CODE"
+          ./gradlew assembleDebug --no-daemon -PappVersionCode="$VER_CODE" -PappVersionName="$VER_NAME"
 
       - name: Rename APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk mantra-darshan.apk
@@ -68,9 +88,9 @@ jobs:
           name: Mantra Darshan Android APK (Latest)
           body: |
             Install **`mantra-darshan.apk`** directly on your Android phone (allow "Install unknown apps" if prompted).
-            - **Priority 1 (Best Accuracy):** Paste your Gemini API key in **Settings → Gemini API Key** to use **Gemini 2.5 Flash** native audio.
-            - **Priority 2 (Free & Instant):** Built-in **Native Android Speech** (`hi-IN` / `en-IN`, offline-preferred).
-            - **Priority 3 (100% Offline):** Optional in-app Whisper model.
+            - **60 deities, gurus & saints** with curated artwork and top-aligned bilingual prayers.
+            - **Gemini 3.5 Flash-Lite FIRST** (5s listen via shared Cloudflare proxy, zero key needed) + offline Whisper backup.
+            - **Auto-incrementing `versionCode` + in-app update notifications** inside Settings.
           files: mantra-darshan.apk
           draft: false
           prerelease: false
