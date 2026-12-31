@@ -35,12 +35,15 @@ jobs:
       - name: Install Capacitor dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Run Release Gate & AI Chant Matcher Evals
+        run: node web-app/tests/run-release-evals.mjs
+
       - name: Copy web assets into Android APK & sync Capacitor
         run: |
           rm -rf android/app/src/main/assets/public
           mkdir -p android/app/src/main/assets/public
           cp -r web-app/* android/app/src/main/assets/public/
-          rm -rf android/app/src/main/assets/public/.git android/app/src/main/assets/public/.nojekyll android/app/src/main/assets/public/README.md
+          rm -rf android/app/src/main/assets/public/.git android/app/src/main/assets/public/.nojekyll android/app/src/main/assets/public/README.md android/app/src/main/assets/public/tests
           cp capacitor.config.json android/app/src/main/assets/capacitor.config.json
           npx cap update android
 
