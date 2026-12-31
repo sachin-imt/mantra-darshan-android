@@ -35,13 +35,14 @@ jobs:
       - name: Install Capacitor dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Copy web assets into Android APK
+      - name: Copy web assets into Android APK & sync Capacitor
         run: |
           rm -rf android/app/src/main/assets/public
           mkdir -p android/app/src/main/assets/public
           cp -r web-app/* android/app/src/main/assets/public/
           rm -rf android/app/src/main/assets/public/.git android/app/src/main/assets/public/.nojekyll android/app/src/main/assets/public/README.md
           cp capacitor.config.json android/app/src/main/assets/capacitor.config.json
+          npx cap update android
 
       - name: Make Gradle wrapper executable
         run: chmod +x android/gradlew
