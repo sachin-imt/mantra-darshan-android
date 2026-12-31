@@ -40,6 +40,31 @@ public class MantraSpeechPlugin extends Plugin {
     private Runnable timeoutRunnable;
 
     @PluginMethod
+    public void checkMicPermission(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("granted", hasPermission(Manifest.permission.RECORD_AUDIO));
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void requestMicPermission(PluginCall call) {
+        if (hasPermission(Manifest.permission.RECORD_AUDIO)) {
+            JSObject ret = new JSObject();
+            ret.put("granted", true);
+            call.resolve(ret);
+            return;
+        }
+        requestPermissionForAlias("microphone", call, "requestMicOnlyCallback");
+    }
+
+    @PermissionCallback
+    private void requestMicOnlyCallback(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("granted", hasPermission(Manifest.permission.RECORD_AUDIO));
+        call.resolve(ret);
+    }
+
+    @PluginMethod
     public void listenOnce(PluginCall call) {
         if (!hasPermission(Manifest.permission.RECORD_AUDIO)) {
             requestPermissionForAlias("microphone", call, "micPermissionCallback");
