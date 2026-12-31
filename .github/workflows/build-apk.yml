@@ -62,7 +62,7 @@ jobs:
             echo "No ANDROID_KEYSTORE_BASE64 secret set; using default debug keystore."
           fi
 
-      - name: Build Debug APK with auto-incrementing versionCode
+      - name: Build Debug APK & Release AAB (API 36) with auto-incrementing versionCode
         working-directory: android
         env:
           ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
@@ -71,17 +71,26 @@ jobs:
         run: |
           VER_NAME=$(node -e "try{console.log(require('../web-app/version.json').label||'v1')}catch{console.log('v1')}")
           VER_CODE=$(( 100 + ${{ github.run_number }} ))
-          echo "Building APK versionName=$VER_NAME versionCode=$VER_CODE"
-          ./gradlew assembleDebug --no-daemon -PappVersionCode="$VER_CODE" -PappVersionName="$VER_NAME"
+          echo "Building APK & Play Store AAB versionName=$VER_NAME versionCode=$VER_CODE"
+          ./gradlew assembleDebug bundleRelease --no-daemon -PappVersionCode="$VER_CODE" -PappVersionName="$VER_NAME"
 
-      - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk mantra-darshan.apk
+      - name: Rename APK and Play Store AAB
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk mantra-darshan.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab mantra-darshan-release.aab
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: mantra-darshan-apk
           path: mantra-darshan.apk
+          retention-days: 90
+
+      - name: Upload Play Store AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mantra-darshan-playstore-aab
+          path: mantra-darshan-release.aab
           retention-days: 90
 
       - name: Publish GitHub Release with APK
