@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -33,6 +34,9 @@ import java.util.ArrayList;
     }
 )
 public class MantraSpeechPlugin extends Plugin {
+    private static final String PREFS_LIFETIME = "mantra_darshan_lifetime_prefs";
+    private static final String KEY_JAPA_LEDGER = "japa_lifetime_ledger";
+
     private SpeechRecognizer recognizer;
     private PluginCall activeCall;
     private String latestTranscript = "";
@@ -102,6 +106,34 @@ public class MantraSpeechPlugin extends Plugin {
             ret.put("freeDiskBytes", stat.getAvailableBytes());
         } catch (Exception ignored) {}
         call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void getLifetimeJapaLedger(PluginCall call) {
+        JSObject ret = new JSObject();
+        try {
+            SharedPreferences prefs = getContext().getSharedPreferences(PREFS_LIFETIME, Context.MODE_PRIVATE);
+            ret.put("raw", prefs.getString(KEY_JAPA_LEDGER, ""));
+        } catch (Exception e) {
+            ret.put("raw", "");
+        }
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void saveLifetimeJapaLedger(PluginCall call) {
+        String raw = call.getString("raw", "");
+        try {
+            SharedPreferences prefs = getContext().getSharedPreferences(PREFS_LIFETIME, Context.MODE_PRIVATE);
+            prefs.edit().putString(KEY_JAPA_LEDGER, raw).apply();
+            JSObject ret = new JSObject();
+            ret.put("ok", true);
+            call.resolve(ret);
+        } catch (Exception e) {
+            JSObject ret = new JSObject();
+            ret.put("ok", false);
+            call.resolve(ret);
+        }
     }
 
     @PluginMethod
