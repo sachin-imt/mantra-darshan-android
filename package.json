@@ -1,0 +1,21 @@
+{
+  "name": "mantra-darshan-native",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Native iOS & Android wrapper for Mantra Darshan (Stage 2: OS Speech w/ contextualStrings, Stage 3: whisper.cpp / IndicWhisper)",
+  "scripts": {
+    "cap:init": "npx cap sync",
+    "ios:add": "npx cap add ios && npx cap sync ios",
+    "ios:open": "npx cap open ios",
+    "android:add": "npx cap add android && npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/cli": "^6.2.0"
+  },
+  "optionalDependencies": {
+    "@capacitor/ios": "^6.2.0",
+    "@capacitor/android": "^6.2.0"
+  }
+}

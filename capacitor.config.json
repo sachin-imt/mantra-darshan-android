@@ -1,0 +1,15 @@
+{
+  "appId": "com.mantradarshan.app",
+  "appName": "Mantra Darshan",
+  "webDir": "../mantra-darshan/dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#090605"
+  },
+  "android": {
+    "backgroundColor": "#090605"
+  }
+}
