@@ -1,10 +1,13 @@
 package com.mantradarshan.app;
 
 import android.Manifest;
+import android.app.ActivityManager;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.StatFs;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -52,6 +55,28 @@ public class MantraSpeechPlugin extends Plugin {
         } else {
             call.reject("Microphone permission denied");
         }
+    }
+
+    @PluginMethod
+    public void getDeviceCapabilities(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("platform", "android");
+        ret.put("container", "native");
+        try {
+            ActivityManager am = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
+            if (am != null) {
+                ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+                am.getMemoryInfo(mi);
+                ret.put("availMemBytes", mi.availMem);
+                ret.put("totalMemBytes", mi.totalMem);
+                ret.put("lowMemory", mi.lowMemory);
+            }
+        } catch (Exception ignored) {}
+        try {
+            StatFs stat = new StatFs(getContext().getFilesDir().getAbsolutePath());
+            ret.put("freeDiskBytes", stat.getAvailableBytes());
+        } catch (Exception ignored) {}
+        call.resolve(ret);
     }
 
     @PluginMethod
