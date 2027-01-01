@@ -5,6 +5,9 @@ import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.InstallSourceInfo;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -105,6 +108,29 @@ public class MantraSpeechPlugin extends Plugin {
             StatFs stat = new StatFs(getContext().getFilesDir().getAbsolutePath());
             ret.put("freeDiskBytes", stat.getAvailableBytes());
         } catch (Exception ignored) {}
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void getInstallInfo(PluginCall call) {
+        JSObject ret = new JSObject();
+        String installer = "";
+        try {
+            PackageManager pm = getContext().getPackageManager();
+            String pkg = getContext().getPackageName();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                InstallSourceInfo info = pm.getInstallSourceInfo(pkg);
+                if (info != null && info.getInstallingPackageName() != null) {
+                    installer = info.getInstallingPackageName();
+                }
+            } else {
+                @SuppressWarnings("deprecation")
+                String legacy = pm.getInstallerPackageName(pkg);
+                if (legacy != null) installer = legacy;
+            }
+        } catch (Exception ignored) {}
+        ret.put("installer", installer);
+        ret.put("isPlayStore", "com.android.vending".equals(installer));
         call.resolve(ret);
     }
 
